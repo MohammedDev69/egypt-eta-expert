@@ -1,0 +1,9 @@
+# Normalise line endings so the repo stays clean across Windows/macOS
+* text=auto eol=lf
+
+# Binaries
+*.ttf  binary
+*.png  binary
+*.zip  binary
+*.xlsx binary
+*.pdf  binary

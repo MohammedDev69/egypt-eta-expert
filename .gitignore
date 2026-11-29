@@ -1,0 +1,29 @@
+# Dependencies / build output
+node_modules/
+dist/
+build/
+*.zip
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+
+# Local exports & scratch files
+*.xlsx
+*.pdf
+*.csv
+!assets/**/*.xlsx
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*

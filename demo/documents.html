@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>eInvoicing — الوثائق (صفحة تجريبية)</title>
+<style>
+  /* ══════════════════════════════════════════════════════════════════════════
+     Egypt ETA — documents page mock.
+     Colours, fonts and metrics are copied from the live portal
+     (https://invoicing.eta.gov.eg/documents), verified 2026-11:
+       portal chrome text  #2C4E6C   nav active bg #427CAC
+       grid header bg      #427199   header text   #FFFFFF
+       cell title          #333333 14px / subtitle #605E5C 12px
+       row height 55px     font tahoma
+     ══════════════════════════════════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: tahoma, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: #666;
+    background: #ffffff;
+    min-height: 100vh;
+  }
+
+  /* ── Portal header ─────────────────────────────────────────────────────── */
+  .layout-header {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px; padding: 0 24px;
+    border-bottom: 1px solid #eff4f9;
+    background: #fff;
+  }
+  .layout-header-title { color: #2c4e6c; font-size: 18px; }
+  .header-user-menu-avatar { display: flex; align-items: center; gap: 8px; }
+  .ms-Persona-details { text-align: right; }
+  .ms-Persona-primaryText { font-size: 13px; color: #2c4e6c; }
+  .ms-Persona-secondaryText { font-size: 11px; color: #8a8886; }
+  .avatar-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #427cac; color: #fff; display: grid; place-items: center;
+    font-size: 14px;
+  }
+
+  /* ── Nav ───────────────────────────────────────────────────────────────── */
+  .layout-menu {
+    display: flex; flex-wrap: wrap; align-items: stretch;
+    background: #fff; border-bottom: 1px solid #e1dfdd;
+    padding: 0 8px;
+  }
+  .layout-menu-nav-item {
+    display: inline-flex; align-items: center;
+    height: 42px; padding: 0 14px;
+    color: #2c4e6c; text-decoration: none; font-size: 14px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .layout-menu-nav-item:hover { background: #eff4f9; }
+  .layout-menu-nav-item--active { background: #427cac; color: #fff; }
+
+  /* ── Content ───────────────────────────────────────────────────────────── */
+  main { padding: 16px 20px 40px; }
+  .page-title { margin: 4px 0 14px; font-size: 18px; font-weight: 400; color: #2c4e6c; }
+  .TitleDate { color: #2c4e6c; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e1dfdd; margin-bottom: 12px; }
+  .tab {
+    padding: 8px 16px; font-size: 13px; color: #2c4e6c;
+    border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .tab[aria-selected="true"] { border-bottom-color: #427cac; font-weight: bold; }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .ms-Button {
+    font-family: inherit; font-size: 13px; color: #2c4e6c;
+    background: #fff; border: 1px solid #c8c6c4; border-radius: 2px;
+    padding: 5px 14px; cursor: pointer;
+  }
+  .ms-Button:hover { background: #f3f2f1; }
+  .ms-Button:disabled { color: #a6a6a6; cursor: default; background: #f3f2f1; }
+
+  /* ── DetailsList ───────────────────────────────────────────────────────── */
+  .ms-DetailsList {
+    border: 1px solid #e1dfdd; overflow: auto; background: #fff;
+  }
+  .ms-DetailsHeader {
+    display: flex; align-items: stretch;
+    background: #427199; color: #fff; min-height: 45px;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .ms-DetailsHeader-cell {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 8px; font-size: 14px; color: #fff;
+    border-left: 1px solid rgba(255,255,255,.25);
+    text-align: center; line-height: 1.25;
+  }
+  .ms-DetailsHeader-cellName { white-space: normal; }
+
+  .ms-List-cell { border-bottom: 1px solid #f3f2f1; }
+  .ms-DetailsRow { display: flex; align-items: stretch; min-height: 55px; background: #fff; }
+  .ms-DetailsRow:hover { background: #faf9f8; }
+  .ms-DetailsRow-fields { display: flex; width: 100%; }
+  .ms-DetailsRow-cell {
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px 8px; font-size: 12px; color: #7f91a0;
+    text-align: center; overflow: hidden;
+  }
+  .griCellTitleGray { font-size: 14px; color: #333; line-height: 1.3; }
+  .griCellSubTitle   { font-size: 12px; color: #605e5c; line-height: 1.3; margin-top: 2px; }
+  .internalId-filterDoc { display: flex; align-items: center; gap: 4px; justify-content: center; }
+  .idIcon { color: #427cac; font-size: 13px; }
+  .uuid-internalId_filter { text-align: center; }
+  .internalId-link a { color: #427cac; text-decoration: none; font-size: 13px; }
+  .internalId-link a:hover { text-decoration: underline; }
+  .griCellTitle { color: #427cac; font-size: 13px; }
+
+  /* ── Status badges ─────────────────────────────────────────────────────── */
+  .doc-status { display: flex; justify-content: center; }
+  .doc-status .horizontal { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+  .doc-status .valid     { color: #107c10; }
+  .doc-status .invalid   { color: #a4262c; }
+  .doc-status .pending   { color: #8a6d00; }
+  .doc-status .cancelled { color: #605e5c; }
+
+  /* ── Pagination (matches .eta-pagination on the live portal) ───────────── */
+  .eta-pagination {
+    display: flex; align-items: center; gap: 24px;
+    padding: 12px 4px; font-size: 13px; color: #333;
+  }
+  .eta-pagination-totalrecordCount-label,
+  .eta-pagination-itemperpage-label { font-size: 13px; color: #333; }
+  .eta-pagination-pageselector { display: flex; gap: 4px; align-items: center; }
+  .eta-pagination-pageselector .ms-Button { min-width: 30px; padding: 4px 8px; }
+  .eta-pagination-pageselector .ms-Button[aria-current="page"] {
+    background: #427cac; color: #fff; border-color: #427cac;
+  }
+  .eta-pagination-itemperpage { display: flex; align-items: center; gap: 8px; }
+  .ms-Dropdown {
+    display: inline-flex; align-items: center; justify-content: space-between;
+    min-width: 70px; padding: 4px 8px; border: 1px solid #c8c6c4;
+    background: #fff; font-size: 13px; color: #333;
+  }
+
+  .demo-note {
+    margin-top: 24px; padding: 10px 14px; font-size: 12px; color: #605e5c;
+    background: #f3f2f1; border-right: 3px solid #427cac;
+  }
+</style>
+</head>
+
+<body class="ms-Fabric" dir="rtl">
+
+<header class="layout-header">
+  <div class="layout-header-title">بوابة الفواتير الالكترونية</div>
+  <div class="header-user-menu-avatar ms-Persona ms-Persona--size40">
+    <div class="ms-Persona-details">
+      <div class="ms-Persona-primaryText">وائل مصطفي سيد عبدالحافظ</div>
+      <div class="ms-Persona-secondaryText">waelmoustfa61@gmail.com</div>
+    </div>
+    <div class="avatar-circle">و</div>
+  </div>
+</header>
+
+<nav class="layout-menu">
+  <a class="layout-menu-nav-item">الرئيسية</a>
+  <a class="layout-menu-nav-item layout-menu-nav-item--active">الوثائق</a>
+  <a class="layout-menu-nav-item">وثيقة جديدة</a>
+  <a class="layout-menu-nav-item">الوثائق الأخيرة</a>
+  <a class="layout-menu-nav-item">طلبات الفواتير المتأخرة</a>
+  <a class="layout-menu-nav-item">حزم الوثائق</a>
+  <a class="layout-menu-nav-item">الإيصالات</a>
+  <a class="layout-menu-nav-item">الأكواد</a>
+  <a class="layout-menu-nav-item">إشعارات</a>
+  <a class="layout-menu-nav-item">الشكاوى</a>
+</nav>
+
+<main>
+  <h1 class="page-title">الوثائق <span class="TitleDate">| ٢٨/١٠/٢٠٢٦  إلي  ٢٧/١١/٢٠٢٦</span></h1>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true">الكل</button>
+    <button class="tab" role="tab" aria-selected="false">الوثائق المرسلة</button>
+    <button class="tab" role="tab" aria-selected="false">الوثائق المستلمة</button>
+    <button class="tab" role="tab" aria-selected="false">بحث في كافة الوثائق</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="ms-Button" id="clear-btn" disabled>مسح</button>
+  </div>
+
+  <!-- ══ The DetailsList ══════════════════════════════════════════════════ -->
+  <div class="ms-DetailsList" role="grid" aria-colcount="10" aria-rowcount="46" id="details-list">
+    <div class="ms-DetailsHeader" role="row">
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="uuid" style="width:285px">
+        <span class="ms-DetailsHeader-cellName">الرقم الالكتروني /الرقم الداخلي</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="dateTimeReceived" style="width:120px">
+        <span class="ms-DetailsHeader-cellName">تاريخ وقت الاستلام</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="dateTimeIssued" style="width:115px">
+        <span class="ms-DetailsHeader-cellName">صادر</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="typeName" style="width:110px">
+        <span class="ms-DetailsHeader-cellName">النوع /رقم الاصدار</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="total" style="width:140px">
+        <span class="ms-DetailsHeader-cellName">الاجمالي (ج.م)</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="issuerName" style="width:190px">
+        <span class="ms-DetailsHeader-cellName">المُصدر (من)</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="receiverName" style="width:190px">
+        <span class="ms-DetailsHeader-cellName">المتلقي (إلى)</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="submission" style="width:90px">
+        <span class="ms-DetailsHeader-cellName">الحافظة</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="status" style="width:90px">
+        <span class="ms-DetailsHeader-cellName">الحالة</span>
+      </div>
+      <div class="ms-DetailsHeader-cell" role="columnheader" data-item-key="action" style="width:60px">
+        <span class="ms-DetailsHeader-cellName"></span>
+      </div>
+    </div>
+    <div class="ms-List" id="rows-host" role="presentation"></div>
+  </div>
+
+  <!-- ══ Pagination ═══════════════════════════════════════════════════════ -->
+  <div class="eta-pagination" dir="ltr">
+    <div class="eta-pagination-totalrecordCount">
+      <label class="ms-Label eta-pagination-totalrecordCount-label">النتائج: <span id="total-count">45</span></label>
+    </div>
+    <div class="eta-pagination-pageselector" id="pageselector"></div>
+    <div class="eta-pagination-itemperpage">
+      <label class="ms-Label eta-pagination-itemperpage-label">النتائج لكل صفحة:</label>
+      <div class="ms-Dropdown" role="combobox" aria-haspopup="listbox" aria-expanded="false">
+        <span class="ms-Dropdown-title">10</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-note">
+    صفحة تجريبية لاختبار إضافة <strong>Egypt ETA Expert</strong> — كل الأسماء والأرقام والمبالغ وهمية،
+    وبنية الصفحة منسوخة من بوابة الضرائب المصرية الحقيقية.
+  </div>
+</main>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   Mock data + rendering. Numbers, dates and times are formatted with
+   Arabic-Indic digits exactly like the live portal does.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  var toAr = function (s) {
+    return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+  };
+  var fmtNumber = function (n) {
+    var s = Number(n).toLocaleString('en-US', {
+      minimumFractionDigits: 2, maximumFractionDigits: 4,
+    });
+    return toAr(s.replace(/,/g, '٬').replace(/\./g, '٫'));
+  };
+  var fmtDate = function (d) {
+    return toAr(d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear());
+  };
+  var fmtTime = function (d) {
+    var h = d.getHours(), m = d.getMinutes();
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return toAr(h12 + ':' + (m < 10 ? '0' + m : m)) + ' ' + (h < 12 ? 'ص' : 'م');
+  };
+
+  // Deterministic pseudo-random so the demo is stable across reloads.
+  var seed = 20251127;
+  var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+
+  var sellers = [
+    { name: 'انتصار محمد سامح السيد محمد ابراهيم وشريكتها', tin: '677445768' },
+    { name: 'ايهاب زكريا عطيه عماره وشركاه',                tin: '547470185' },
+    { name: 'شركة اتصالات مصر اتصالات',                      tin: '235071579' },
+    { name: 'الشركة المصرية لتجارة الأدوية',                 tin: '312405896' },
+    { name: 'مؤسسة النيل للتوريدات العمومية',                tin: '104782365' },
+    { name: 'محمد عبد الرحمن للحدايد والمقاولات',            tin: '589123470' },
+  ];
+  var buyers = [
+    { name: 'وائل مصطفي سيد عبدالحافظ',      tin: '207891788' },
+    { name: 'القدس لتجاره الحبوب والغلال',    tin: '207891788' },
+    { name: 'شركة الدلتا للصناعات الغذائية',  tin: '441027938' },
+    { name: 'أحمد سمير للتجارة والتوزيع',     tin: '330915672' },
+  ];
+
+  var TOTAL = 45;
+  var PER_PAGE = 10;
+  var currentPage = 1;
+  var invoices = [];
+
+  (function buildData() {
+    var start = new Date(2025, 11, 20);
+    for (var i = 0; i < TOTAL; i++) {
+      var seller = sellers[i % sellers.length];
+      var buyer  = buyers[i % buyers.length];
+
+      // Two credit notes so the negative-amount path is exercised.
+      var isCredit = (i === 7 || i === 23);
+
+      var issued = new Date(start.getTime() - i * 19 * 3600 * 1000 - Math.floor(rnd() * 6) * 3600 * 1000);
+      var received = new Date(issued.getTime() + Math.floor(2 + rnd() * 90) * 60 * 1000);
+
+      var statusRoll = rnd();
+      var status = statusRoll < 0.82 ? 'valid'
+                 : statusRoll < 0.90 ? 'invalid'
+                 : statusRoll < 0.96 ? 'pending'
+                 : 'cancelled';
+
+      invoices.push({
+        electronicId: 'DEMO' + String(100000 + i * 7919).padStart(6, '0') + 'X0K10',
+        internalId: String(20543199552 + i * 104729),
+        issued: issued,
+        received: received,
+        type: isCredit ? 'إشعار دائن' : 'فاتورة',
+        version: '1.0',
+        total: Math.round((150 + rnd() * 8000000) * 10000) / 10000,
+        seller: seller,
+        buyer: buyer,
+        status: status,
+        portfolio: i % 5 === 0 ? 'حافظة ٢٠٢٥' : '',
+      });
+    }
+  })();
+
+  var STATUS_LABELS = {
+    valid:     { text: 'صحيح',        icon: 'Completed' },
+    invalid:   { text: 'غير صحيح',    icon: 'Cancel' },
+    pending:   { text: 'قيد الانتظار', icon: 'Clock' },
+    cancelled: { text: 'ملغي',        icon: 'Blocked' },
+  };
+
+  function cell(html, width, key) {
+    return '<div class="ms-DetailsRow-cell" data-automation-key="' + key + '" style="width:' + width + 'px">' + html + '</div>';
+  }
+
+  function renderRows() {
+    var start = (currentPage - 1) * PER_PAGE;
+    var slice = invoices.slice(start, start + PER_PAGE);
+    var host = document.getElementById('rows-host');
+
+    host.innerHTML = slice.map(function (inv, idx) {
+      var s = STATUS_LABELS[inv.status];
+      return '' +
+        '<div class="ms-List-cell" role="presentation">' +
+          '<div class="ms-DetailsRow" role="row" aria-rowindex="' + (start + idx + 2) + '" data-item-index="' + idx + '">' +
+            '<div class="ms-DetailsRow-fields">' +
+              cell(
+                '<div class="internalId-filterDoc">' +
+                  '<div><i class="idIcon">⬇</i></div>' +
+                  '<div class="uuid-internalId_filter">' +
+                    '<div class="internalId-link">' +
+                      '<a class="griCellTitle" href="/documents/' + inv.electronicId + '" tabindex="-1">' + inv.electronicId + '</a>' +
+                    '</div>' +
+                    '<div class="griCellSubTitle">' + toAr(inv.internalId) + '</div>' +
+                  '</div>' +
+                '</div>', 285, 'uuid') +
+              cell(
+                '<div><div class="griCellTitleGray">' + fmtDate(inv.received) + '</div>' +
+                '<div class="griCellSubTitle">' + fmtTime(inv.received) + '</div></div>', 120, 'dateTimeReceived') +
+              cell(
+                '<div><div class="griCellTitleGray">' + fmtDate(inv.issued) + '</div>' +
+                '<div class="griCellSubTitle">' + fmtTime(inv.issued) + '</div></div>', 115, 'dateTimeIssued') +
+              cell(
+                '<div><div class="griCellTitleGray">' + inv.type + '</div>' +
+                '<div class="griCellSubTitle">' + inv.version + '</div></div>', 110, 'typeName') +
+              cell('<div class="griCellTitleGray">' + fmtNumber(inv.total) + '</div>', 140, 'total') +
+              cell(
+                '<div><div class="griCellTitleGray">' + inv.seller.name + '</div>' +
+                '<div class="griCellSubTitle">' + inv.seller.tin + '</div></div>', 190, 'issuerName') +
+              cell(
+                '<div><div class="griCellTitleGray">' + inv.buyer.name + '</div>' +
+                '<div class="griCellSubTitle">' + inv.buyer.tin + '</div></div>', 190, 'receiverName') +
+              cell('<div class="griCellTitleGray">' + inv.portfolio + '</div>', 90, 'submission') +
+              cell(
+                '<div class="doc-status"><div class="horizontal ' + inv.status + '">' +
+                  '<i class="' + s.icon + '">●</i><span class="textStatus">' + s.text + '</span>' +
+                '</div></div>', 90, 'status') +
+              cell('<button class="ms-Button" style="padding:2px 8px" aria-label="إجراءات">⋯</button>', 60, 'action') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+
+    var grid = document.getElementById('details-list');
+    grid.setAttribute('aria-rowcount', String(slice.length + 1));
+  }
+
+  function renderPager() {
+    var pages = Math.ceil(invoices.length / PER_PAGE);
+    var host = document.getElementById('pageselector');
+    var html = '';
+
+    html += '<button class="ms-Button" id="page-prev" aria-label="الصفحة السابقة"' +
+            (currentPage === 1 ? ' disabled' : '') + '>‹</button>';
+
+    for (var p = 1; p <= pages; p++) {
+      html += '<button class="ms-Button page-btn"' + (p === currentPage ? ' aria-current="page"' : '') +
+              ' data-page="' + p + '">' + toAr(p) + '</button>';
+    }
+
+    html += '<button class="ms-Button" id="page-next" aria-label="الصفحة التالية"' +
+            (currentPage === pages ? ' disabled' : '') + '>›</button>';
+
+    host.innerHTML = html;
+
+    host.querySelectorAll('.page-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { go(+btn.getAttribute('data-page')); });
+    });
+    var prev = host.querySelector('#page-prev');
+    var next = host.querySelector('#page-next');
+    if (prev) prev.addEventListener('click', function () { go(currentPage - 1); });
+    if (next) next.addEventListener('click', function () { go(currentPage + 1); });
+  }
+
+  function go(page) {
+    var pages = Math.ceil(invoices.length / PER_PAGE);
+    if (page < 1 || page > pages || page === currentPage) return;
+    currentPage = page;
+    renderRows();
+    renderPager();
+  }
+
+  document.getElementById('total-count').textContent = toAr(invoices.length);
+  renderRows();
+  renderPager();
+
+  // Exposed for the automated harness.
+  window.__demo = {
+    invoices: invoices,
+    get page() { return currentPage; },
+    pages: function () { return Math.ceil(invoices.length / PER_PAGE); },
+    go: go,
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{
+  "manifest_version": 3,
+  "name": "Egypt ETA Expert",
+  "version": "1.4.0",
+  "description": "Smart invoice scraper and exporter for the Egyptian Tax Authority (ETA) portal. Built on the TFP Zero-Friction philosophy.",
+  "author": "Mohamed Nasr",
+  "homepage_url": "https://github.com/MohammedDev69",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "32": "assets/icons/icon32.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    },
+    "default_title": "Egypt ETA Expert"
+  },
+  "background": {
+    "service_worker": "src/background/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://invoicing.eta.gov.eg/*",
+        "https://*.eta.gov.eg/*"
+      ],
+      "js": [
+        "src/content/api-capture-page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://invoicing.eta.gov.eg/*",
+        "https://*.eta.gov.eg/*"
+      ],
+      "js": [
+        "assets/libs/xlsx.min.js",
+        "assets/libs/jspdf.umd.min.js",
+        "assets/libs/jszip.min.js",
+        "src/content/selectors.js",
+        "src/utils/storage.js",
+        "src/utils/i18n.js",
+        "src/export/taxes.js",
+        "src/export/filename.js",
+        "src/export/arabic.js",
+        "src/export/tafqeet.js",
+        "src/export/excel.js",
+        "src/export/pdf.js",
+        "src/export/vat.js",
+        "src/export/exporter.js",
+        "src/content/scraper.js",
+        "src/content/api-capture.js",
+        "src/content/pagination.js",
+        "src/content/grid-actions.js",
+        "src/content/ui-injector.js",
+        "src/content/content.js"
+      ],
+      "css": [],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://invoicing.eta.gov.eg/*",
+    "https://*.eta.gov.eg/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/fonts/*.ttf"
+      ],
+      "matches": [
+        "https://invoicing.eta.gov.eg/*",
+        "https://*.eta.gov.eg/*"
+      ]
+    }
+  ]
+}
